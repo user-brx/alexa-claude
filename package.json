@@ -1,0 +1,25 @@
+{
+  "name": "alexa-claude",
+  "version": "1.0.0",
+  "description": "Alexa Custom Skill backend powered by Claude AI",
+  "main": "index.js",
+  "scripts": {
+    "kill-port": "node kill-port.js",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

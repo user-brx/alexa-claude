@@ -1,0 +1,124 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "claudinho",
+      "intents": [
+        {
+          "name": "PerguntarIntent",
+          "slots": [
+            {
+              "name": "pergunta",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "perguntar {pergunta}",
+            "pergunta {pergunta}",
+            "tenho uma pergunta {pergunta}",
+            "quero fazer uma pergunta {pergunta}",
+
+            "quero saber {pergunta}",
+            "quero saber sobre {pergunta}",
+            "quero entender {pergunta}",
+            "quero entender sobre {pergunta}",
+            "quero aprender sobre {pergunta}",
+            "preciso saber {pergunta}",
+            "preciso entender {pergunta}",
+
+            "me diga {pergunta}",
+            "me diga sobre {pergunta}",
+            "me diz {pergunta}",
+            "me diz sobre {pergunta}",
+            "me fala {pergunta}",
+            "me fala sobre {pergunta}",
+            "me fale sobre {pergunta}",
+            "me conta {pergunta}",
+            "me conta sobre {pergunta}",
+            "me conte sobre {pergunta}",
+            "me explica {pergunta}",
+            "me explique {pergunta}",
+            "me explique sobre {pergunta}",
+            "me ajuda com {pergunta}",
+            "me ajude com {pergunta}",
+            "me ensina sobre {pergunta}",
+            "me ensine sobre {pergunta}",
+            "me informa sobre {pergunta}",
+            "me informe sobre {pergunta}",
+
+            "o que é {pergunta}",
+            "o que são {pergunta}",
+            "o que foi {pergunta}",
+            "o que significa {pergunta}",
+            "o que você sabe sobre {pergunta}",
+            "o que você acha de {pergunta}",
+            "o que você pensa sobre {pergunta}",
+
+            "como funciona {pergunta}",
+            "como é {pergunta}",
+            "como se faz {pergunta}",
+            "como posso {pergunta}",
+            "como surgiu {pergunta}",
+            "como acontece {pergunta}",
+
+            "qual é {pergunta}",
+            "qual foi {pergunta}",
+            "quais são {pergunta}",
+            "quais foram {pergunta}",
+
+            "quem é {pergunta}",
+            "quem foi {pergunta}",
+            "quem criou {pergunta}",
+            "quem inventou {pergunta}",
+            "quem descobriu {pergunta}",
+
+            "quando foi {pergunta}",
+            "quando aconteceu {pergunta}",
+            "quando surgiu {pergunta}",
+
+            "onde fica {pergunta}",
+            "onde foi {pergunta}",
+            "onde aconteceu {pergunta}",
+
+            "por que {pergunta}",
+            "por que existe {pergunta}",
+            "por que acontece {pergunta}",
+
+            "fale sobre {pergunta}",
+            "fala sobre {pergunta}",
+            "fale um pouco sobre {pergunta}",
+            "fala um pouco sobre {pergunta}",
+            "conta um pouco sobre {pergunta}",
+            "explica {pergunta}",
+            "explique {pergunta}",
+            "define {pergunta}",
+            "defina {pergunta}",
+
+            "sabe algo sobre {pergunta}",
+            "sabe me dizer {pergunta}",
+            "você sabe {pergunta}",
+            "você conhece {pergunta}",
+            "você pode me explicar {pergunta}",
+            "você pode me falar sobre {pergunta}",
+            "você pode me contar sobre {pergunta}"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ]
+    }
+  }
+}

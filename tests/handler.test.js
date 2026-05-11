@@ -15,10 +15,14 @@ function makeIntentRequest(intentName, slots = {}) {
   };
 }
 
+function getSsml(res) {
+  return res.response.outputSpeech.ssml || '';
+}
+
 describe('LaunchRequest', () => {
   it('returns welcome message with session open', async () => {
     const res = await handleAlexaRequest({ request: { type: 'LaunchRequest' } });
-    expect(res.response.outputSpeech.text).toMatch(/assistente/i);
+    expect(getSsml(res)).toMatch(/pergunta/i);
     expect(res.response.shouldEndSession).toBe(false);
   });
 });
@@ -37,15 +41,15 @@ describe('PerguntarIntent', () => {
       pergunta: { value: 'qual a capital do Brasil' },
     });
     const res = await handleAlexaRequest(req);
-    expect(askClaude).toHaveBeenCalledWith('qual a capital do Brasil');
-    expect(res.response.outputSpeech.text).toBe('Resposta de teste do Claude.');
-    expect(res.response.shouldEndSession).toBe(true);
+    expect(askClaude).toHaveBeenCalledWith('qual a capital do Brasil', expect.any(String));
+    expect(getSsml(res)).toContain('Resposta de teste do Claude.');
+    expect(res.response.shouldEndSession).toBe(false);
   });
 
   it('prompts again when slot is empty', async () => {
     const req = makeIntentRequest('PerguntarIntent', { pergunta: { value: undefined } });
     const res = await handleAlexaRequest(req);
-    expect(res.response.outputSpeech.text).toMatch(/não ouvi/i);
+    expect(getSsml(res)).toMatch(/não ouvi/i);
     expect(res.response.shouldEndSession).toBe(false);
   });
 });
@@ -59,7 +63,7 @@ describe('Built-in intents', () => {
   it('StopIntent ends session', async () => {
     const res = await handleAlexaRequest(makeIntentRequest('AMAZON.StopIntent'));
     expect(res.response.shouldEndSession).toBe(true);
-    expect(res.response.outputSpeech.text).toMatch(/até mais/i);
+    expect(getSsml(res)).toMatch(/até mais/i);
   });
 
   it('CancelIntent ends session', async () => {
@@ -71,7 +75,7 @@ describe('Built-in intents', () => {
 describe('Unknown intent', () => {
   it('returns fallback message with session open', async () => {
     const res = await handleAlexaRequest(makeIntentRequest('UnknownIntent'));
-    expect(res.response.outputSpeech.text).toMatch(/não entendi/i);
+    expect(getSsml(res)).toMatch(/não entendi/i);
     expect(res.response.shouldEndSession).toBe(false);
   });
 });

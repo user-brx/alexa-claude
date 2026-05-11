@@ -1,0 +1,5 @@
+{
+  "watch": ["src", "index.js", "kill-port.js"],
+  "ignore": ["historico.json", "*.json", "node_modules"],
+  "ext": "js"
+}

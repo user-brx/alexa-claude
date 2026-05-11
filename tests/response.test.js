@@ -3,15 +3,13 @@
 const { buildSpeechResponse, buildEmptyResponse } = require('../src/response');
 
 describe('buildSpeechResponse', () => {
-  it('retorna estrutura correta com texto e sessão encerrada por padrão', () => {
+  it('retorna estrutura SSML com voz Ricardo', () => {
     const res = buildSpeechResponse('Olá, mundo.');
-    expect(res).toEqual({
-      version: '1.0',
-      response: {
-        outputSpeech: { type: 'PlainText', text: 'Olá, mundo.' },
-        shouldEndSession: true,
-      },
-    });
+    expect(res.version).toBe('1.0');
+    expect(res.response.outputSpeech.type).toBe('SSML');
+    expect(res.response.outputSpeech.ssml).toContain('Ricardo');
+    expect(res.response.outputSpeech.ssml).toContain('Olá, mundo.');
+    expect(res.response.shouldEndSession).toBe(true);
   });
 
   it('mantém sessão aberta quando shouldEndSession é false', () => {
@@ -19,20 +17,20 @@ describe('buildSpeechResponse', () => {
     expect(res.response.shouldEndSession).toBe(false);
   });
 
-  it('outputSpeech.type é sempre PlainText', () => {
-    const res = buildSpeechResponse('teste');
-    expect(res.response.outputSpeech.type).toBe('PlainText');
+  it('escapa caracteres especiais no SSML', () => {
+    const res = buildSpeechResponse('a & b < c > d');
+    expect(res.response.outputSpeech.ssml).toContain('&amp;');
+    expect(res.response.outputSpeech.ssml).toContain('&lt;');
+    expect(res.response.outputSpeech.ssml).toContain('&gt;');
   });
 
   it('inclui version 1.0', () => {
-    const res = buildSpeechResponse('teste');
-    expect(res.version).toBe('1.0');
+    expect(buildSpeechResponse('teste').version).toBe('1.0');
   });
 });
 
 describe('buildEmptyResponse', () => {
   it('retorna response vazio com version 1.0', () => {
-    const res = buildEmptyResponse();
-    expect(res).toEqual({ version: '1.0', response: {} });
+    expect(buildEmptyResponse()).toEqual({ version: '1.0', response: {} });
   });
 });

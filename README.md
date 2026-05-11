@@ -25,7 +25,7 @@ npm -v
 ## 2. Clonar e instalar o projeto
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/user-brx/alexa-claude
 cd alexa-claude
 npm install
 ```
@@ -153,6 +153,16 @@ No console da Alexa, vá em **Interaction Model > JSON Editor** e importe o arqu
 - "onde fica o Monte Everest"
 - "quando surgiu a internet"
 
+**O claudinho lembra do contexto da conversa** — você pode fazer perguntas de follow-up:
+- "e quando ele nasceu?"
+- "qual foi a teoria mais famosa dele?"
+- "quantos anos ele tinha quando morreu?"
+
+**Para resetar o contexto** (esquecer a conversa atual):
+- "resetar contexto"
+- "limpar contexto"
+- "novo contexto"
+
 ---
 
 ## 9. Rodar os testes
@@ -165,6 +175,19 @@ Os testes cobrem todos os intents (LaunchRequest, PerguntarIntent, HelpIntent, S
 
 ---
 
+## Comportamento do contexto
+
+O servidor mantém memória da conversa por usuário:
+
+| Evento | Contexto |
+|---|---|
+| Nova pergunta | Salvo automaticamente em `historico.json` |
+| Servidor reinicia | Contexto preservado (lido do arquivo) |
+| 10 min sem interação | Contexto apagado automaticamente |
+| "resetar contexto" | Apagado imediatamente |
+
+O contexto enviado ao Claude é compacto — apenas palavras-chave do primeiro turno, turno do meio e últimas 3 perguntas — para manter as respostas rápidas e dentro do timeout de 8 segundos da Alexa.
+
 ## Fluxo completo
 
 ```
@@ -174,9 +197,9 @@ Alexa envia POST para o ngrok (HTTPS)
         ↓
 ngrok repassa para http://localhost:3000
         ↓
-index.js → handler.js → claude.js → Anthropic API
+index.js → handler.js → session.js (contexto) → claude.js → Anthropic API
         ↓
-Resposta em texto puro → Alexa fala em voz alta
+Resposta em voz (SSML) → Alexa fala em voz alta
 ```
 
 ## Estrutura do projeto
@@ -198,13 +221,16 @@ alexa-claude/
 ├── src/                          # código-fonte
 │   ├── handler.js                # roteia requisições por tipo/intent
 │   ├── claude.js                 # comunica com API da Anthropic
-│   ├── response.js               # constrói respostas no formato Alexa
+│   ├── response.js               # constrói respostas SSML no formato Alexa
+│   ├── session.js                # gerencia contexto por usuário (persistido em arquivo)
+│   ├── context.js                # extrai palavras-chave para contexto compacto
 │   └── logger.js                 # logs coloridos no terminal
 │
 └── tests/                        # testes automatizados (jest)
     ├── handler.test.js           # testa todos os intents
     ├── claude.test.js            # testa chamadas à API e erros
-    └── response.test.js          # testa construção de respostas
+    ├── response.test.js          # testa construção de respostas
+    └── context.test.js           # testa extração de palavras-chave
 ```
 
 ### O que cada arquivo faz
@@ -215,9 +241,11 @@ alexa-claude/
 | `kill-port.js` | Mata qualquer processo usando a porta 3000 antes de subir o servidor |
 | `src/handler.js` | Recebe requisição da Alexa e roteia para o handler correto baseado no tipo de request |
 | `src/claude.js` | Chamada assíncrona à API da Anthropic com timeout de 7 segundos |
-| `src/response.js` | Constrói JSON de resposta no formato que a Alexa espera |
+| `src/response.js` | Constrói resposta SSML com voz Ricardo no formato que a Alexa espera |
+| `src/session.js` | Gerencia histórico de conversa por userId, persistido em `historico.json` |
+| `src/context.js` | Extrai palavras-chave do histórico para montar contexto compacto ao Claude |
 | `src/logger.js` | Logs coloridos e formatados no terminal para monitorar requisições em tempo real |
-| `tests/*.test.js` | 17 testes cobrindo todos os casos (sucesso, erro, timeout, intents) |
+| `tests/*.test.js` | 25 testes cobrindo todos os casos (sucesso, erro, timeout, intents, contexto) |
 | `.env` | Guarda `ANTHROPIC_API_KEY` e `PORT` (secreto, não vai ao git) |
 | `.env.example` | Mostra quais variáveis são necessárias (público, vai ao git) |
 

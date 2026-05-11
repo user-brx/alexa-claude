@@ -50,6 +50,13 @@ const log = {
     console.log(`${c.yellow}  ╚ "${c.white}${text}${c.yellow}"${c.reset}`);
   },
 
+  context(summary) {
+    console.log(`${timestamp()} ${c.blue}◇ CONTEXTO COMPACTO${c.reset}`);
+    summary.split('\n').forEach((line) => {
+      console.log(`${c.dim}  ${line}${c.reset}`);
+    });
+  },
+
   thinking() {
     console.log(`${timestamp()} ${c.magenta}⟳ Consultando Claude API...${c.reset}`);
   },

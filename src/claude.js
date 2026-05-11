@@ -6,15 +6,22 @@ const log = require('./logger');
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const SYSTEM_PROMPT = `Você é um assistente de voz inteligente integrado à Alexa.
-Responda sempre de forma clara, concisa e natural para ser falado em voz alta.
-Evite markdown, listas com bullet points, emojis ou qualquer formatação visual.
-Use frases curtas e diretas. Máximo de 3 a 4 frases por resposta.
-Se não souber algo, diga claramente que não sabe.`;
+Responda MUITO CONCISO e direto — máximo 2 a 3 frases curtas para ser falado em voz alta.
+Sem markdown, listas, bullet points ou emojis.
+Seja breve e natural. Se não sabe, diga "não sei".`;
 
 const CLAUDE_TIMEOUT_MS = 7000;
 const MODEL = 'claude-haiku-4-5-20251001';
 
-async function askClaude(question) {
+function buildSystem(contextSummary) {
+  if (!contextSummary) return SYSTEM_PROMPT;
+  return `${SYSTEM_PROMPT}
+
+Palavras-chave dos assuntos já discutidos com este usuário (use para inferir o tema quando a pergunta for vaga, mas NUNCA mencione o contexto, não diga "com base no contexto" ou similares — responda naturalmente como se soubesse o que está sendo perguntado):
+${contextSummary}`;
+}
+
+async function askClaude(question, contextSummary = '') {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CLAUDE_TIMEOUT_MS);
 
@@ -22,8 +29,8 @@ async function askClaude(question) {
     const message = await client.messages.create(
       {
         model: MODEL,
-        max_tokens: 300,
-        system: SYSTEM_PROMPT,
+        max_tokens: 150,
+        system: buildSystem(contextSummary),
         messages: [{ role: 'user', content: question }],
       },
       { signal: controller.signal }

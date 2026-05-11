@@ -41,7 +41,7 @@ describe('PerguntarIntent', () => {
       pergunta: { value: 'qual a capital do Brasil' },
     });
     const res = await handleAlexaRequest(req);
-    expect(askClaude).toHaveBeenCalledWith('qual a capital do Brasil', expect.any(String));
+    expect(askClaude).toHaveBeenCalledWith('qual a capital do Brasil', expect.any(Array));
     expect(getSsml(res)).toContain('Resposta de teste do Claude.');
     expect(res.response.shouldEndSession).toBe(false);
   });

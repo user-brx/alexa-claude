@@ -40,6 +40,23 @@ function extractKeywords(text, max = 8) {
   return words;
 }
 
+// extrai nomes próprios (palavras com inicial maiúscula, exceto início de frase)
+function extractProperNouns(text, max = 5) {
+  if (!text) return [];
+  const words = text.replace(/["""'']/g, '').split(/\s+/);
+  const proper = [];
+  const seen = new Set();
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i].replace(/[^a-zA-ZÀ-ú]/g, '');
+    if (w.length > 2 && /^[A-ZÀÁÂÃÉÊÍÓÔÕÚÜ]/.test(w) && !seen.has(w.toLowerCase())) {
+      seen.add(w.toLowerCase());
+      proper.push(w);
+      if (proper.length >= max) break;
+    }
+  }
+  return proper;
+}
+
 function buildContextSummary(history) {
   if (!history.length) return '';
 
@@ -65,9 +82,12 @@ function buildContextSummary(history) {
   const lines = [];
   for (const { q, a } of selected.values()) {
     const qWords = extractKeywords(q.content, 6).join(' ');
-    const aWords = a ? extractKeywords(a.content, 8).join(' ') : '';
-    if (!qWords && !aWords) continue;
-    lines.push(`- [${qWords}] → [${aWords}]`);
+    // combina keywords + nomes próprios da resposta para preservar títulos, nomes, etc.
+    const aKeywords = a ? extractKeywords(a.content, 6) : [];
+    const aProper = a ? extractProperNouns(a.content, 4) : [];
+    const aAll = [...new Set([...aKeywords, ...aProper])].slice(0, 10).join(' ');
+    if (!qWords && !aAll) continue;
+    lines.push(`- [${qWords}] → [${aAll}]`);
   }
 
   return lines.join('\n');

@@ -19,6 +19,12 @@ function loadStore() {
 }
 
 function saveStore() {
+  // remove entradas com histórico vazio antes de salvar
+  for (const [userId, entry] of store) {
+    if (!entry.history || entry.history.length === 0) {
+      store.delete(userId);
+    }
+  }
   const data = Object.fromEntries(store);
   fs.writeFileSync(FILE, JSON.stringify(data, null, 2), 'utf8');
 }

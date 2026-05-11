@@ -12,16 +12,17 @@ Seja breve e natural. Se não sabe, diga "não sei".`;
 
 const CLAUDE_TIMEOUT_MS = 7000;
 const MODEL = 'claude-haiku-4-5-20251001';
+const MAX_HISTORY_TURNS = 6; // últimos 6 turnos (12 mensagens) enviados ao Claude
 
-function buildSystem(contextSummary) {
-  if (!contextSummary) return SYSTEM_PROMPT;
-  return `${SYSTEM_PROMPT}
-
-Palavras-chave dos assuntos já discutidos com este usuário (use para inferir o tema quando a pergunta for vaga, mas NUNCA mencione o contexto, não diga "com base no contexto" ou similares — responda naturalmente como se soubesse o que está sendo perguntado):
-${contextSummary}`;
+// monta array de mensagens: histórico recente + pergunta atual
+function buildMessages(question, history) {
+  const recent = history.slice(-(MAX_HISTORY_TURNS * 2)); // user+assistant por turno
+  const messages = recent.map((m) => ({ role: m.role, content: m.content }));
+  messages.push({ role: 'user', content: question });
+  return messages;
 }
 
-async function askClaude(question, contextSummary = '') {
+async function askClaude(question, history = []) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CLAUDE_TIMEOUT_MS);
 
@@ -30,8 +31,8 @@ async function askClaude(question, contextSummary = '') {
       {
         model: MODEL,
         max_tokens: 150,
-        system: buildSystem(contextSummary),
-        messages: [{ role: 'user', content: question }],
+        system: SYSTEM_PROMPT,
+        messages: buildMessages(question, history),
       },
       { signal: controller.signal }
     );

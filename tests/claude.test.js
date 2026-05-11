@@ -23,6 +23,23 @@ describe('askClaude', () => {
     expect(res).toBe('Brasília é a capital.');
   });
 
+  it('inclui histórico como mensagens anteriores', async () => {
+    mockCreate.mockResolvedValue({
+      content: [{ type: 'text', text: 'Christopher Nolan dirigiu.' }],
+    });
+    const history = [
+      { role: 'user', content: 'indique um filme', timestamp: Date.now() },
+      { role: 'assistant', content: 'Inception é ótimo.', timestamp: Date.now() },
+    ];
+    const res = await askClaude('quem dirigiu?', history);
+    expect(res).toBe('Christopher Nolan dirigiu.');
+    const call = mockCreate.mock.calls[0][0];
+    expect(call.messages).toHaveLength(3); // 2 histórico + 1 pergunta atual
+    expect(call.messages[0].role).toBe('user');
+    expect(call.messages[1].role).toBe('assistant');
+    expect(call.messages[2].content).toBe('quem dirigiu?');
+  });
+
   it('retorna mensagem de fallback quando não há bloco de texto', async () => {
     mockCreate.mockResolvedValue({ content: [] });
     const res = await askClaude('pergunta qualquer');

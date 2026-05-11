@@ -3,7 +3,6 @@
 const { askClaude } = require('./claude');
 const { buildSpeechResponse, buildEmptyResponse } = require('./response');
 const { getHistory, addToHistory, clearSession } = require('./session');
-const { buildContextSummary } = require('./context');
 const log = require('./logger');
 
 const RESET_COMMANDS = new Set([
@@ -20,8 +19,29 @@ const RESET_COMMANDS = new Set([
   'apagar histórico',
 ]);
 
+// palavras que indicam intenção de reset (para capturar erros de reconhecimento de voz)
+const RESET_KEYWORDS = [
+  ['resetar', 'contexto'],
+  ['resetar', 'context'],
+  ['limpar', 'contexto'],
+  ['limpar', 'context'],
+  ['apagar', 'contexto'],
+  ['apagar', 'context'],
+  ['novo', 'contexto'],
+  ['novo', 'context'],
+  ['nova', 'contexto'],
+  ['nova', 'context'],
+  ['limpar', 'histórico'],
+  ['limpar', 'historico'],
+  ['apagar', 'histórico'],
+  ['apagar', 'historico'],
+];
+
 function isResetCommand(text) {
-  return RESET_COMMANDS.has(text.toLowerCase().trim());
+  const lower = text.toLowerCase().trim();
+  if (RESET_COMMANDS.has(lower)) return true;
+  // fuzzy: verifica se contém combinação de palavras-chave de reset
+  return RESET_KEYWORDS.some(([a, b]) => lower.includes(a) && lower.includes(b));
 }
 
 async function handleAlexaRequest(body) {
@@ -97,13 +117,19 @@ async function handlePerguntarIntent(intent, userId) {
     );
   }
 
+  // captura comandos de reset mesmo que a Alexa os classifique como PerguntarIntent
+  if (isResetCommand(pergunta)) {
+    clearSession(userId);
+    log.session('contexto resetado pelo usuário (via PerguntarIntent)');
+    return buildSpeechResponse('Contexto resetado. Pode começar uma nova conversa.', false);
+  }
+
   const history = getHistory(userId);
-  const contextSummary = buildContextSummary(history);
 
   log.question(pergunta);
-  if (contextSummary) log.context(contextSummary);
+  if (history.length) log.context(`${history.length / 2 | 0} turno(s) no histórico`);
   log.thinking();
-  const resposta = await askClaude(pergunta, contextSummary);
+  const resposta = await askClaude(pergunta, history);
   log.answer(resposta);
 
   addToHistory(userId, 'user', pergunta);
